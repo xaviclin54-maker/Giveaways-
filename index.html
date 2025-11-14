@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giveaway Submission</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f9;
+  padding: 20px;
+}
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  max-width: 500px;
+  margin: auto;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+label { font-weight: bold; margin-top: 15px; display: block; }
+input, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+button {
+  background: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover { background: #005fcc; }
+#uploadBtn {
+  background: #28a745;
+}
+#uploadBtn:hover {
+  background: #1f7c34;
+}
+#msg { margin-top: 10px; }
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  background: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: center;
+}
+.modal.show { display: flex; }
+.modal-card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  width: 80%;
+  max-width: 400px;
+}
+.give-option {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-top: 10px;
+  cursor: pointer;
+}
+.give-option:hover { background: #eef4ff; }
+
+/* Floating buttons */
+.floating-btn {
+  position: fixed;
+  right: 20px;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  z-index: 2000;
+}
+.floating-btn img {
+  width: 32px;
+  height: 32px;
+}
+#gmailBtn { bottom: 100px; }
+#whatsappBtn { bottom: 30px; }
+
+/* Footer */
+.footer {
+  text-align: center;
+  margin-top: 25px;
+  color: #666;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Giveaway Submission</h2>
+  <form id="form">
+
+    <label>Your Username</label>
+    <input type="text" id="username" placeholder="@username" required>
+
+    <label>Your Engagement (Video, Meme, Trend, Gossip)</label>
+    <input type="text" id="engagement" placeholder="Type engagement here" required>
+
+    <label>Screenshot Upload</label>
+    <button type="button" id="uploadBtn">Upload Screenshot → Get Direct Link</button>
+
+    <label>Paste Image Link Here</label>
+    <input type="text" id="imageLink" placeholder="https://..." required>
+
+    <br><br>
+    <button type="submit">Send</button>
+  </form>
+
+  <div id="msg"></div>
+</div>
+
+<div class="footer">
+  Copyright © All Rights Reserved — <b>Xavi</b>
+</div>
+
+<!-- Floating Gmail -->
+<a id="gmailBtn" class="floating-btn" href="mailto:xaviclin54@gmail.com">
+  <img src="https://cdn-icons-png.flaticon.com/512/281/281769.png">
+</a>
+
+<!-- Floating WhatsApp -->
+<a id="whatsappBtn" class="floating-btn" href="https://wa.me/254106782790" target="_blank">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg">
+</a>
+
+<!-- Giveaway Popup -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h3>Select Giveaway</h3>
+
+    <div class="give-option" data-val="Premium Apps">1. Premium Apps</div>
+    <div class="give-option" data-val="Premium Account">2. Premium Account</div>
+    <div class="give-option" data-val="Tiktok Engagement Increase">3. Tiktok Engagement Increase</div>
+    <div class="give-option" data-val="Unlimited Numbers For Verification">4. Unlimited Numbers For Verification</div>
+
+    <button id="cancelModal" style="margin-top:15px;background:#aaa;">Cancel</button>
+  </div>
+</div>
+
+
+<script>
+/* 🔥 IMPORTANT — insert your real details 🔥 */
+const BOT_TOKEN = "8391296407:AAGyxdSxAd4qxM98Oh2GB66NWGuDaquZO40";
+const CHAT_ID   = "8411152569";
+/* ---------------------------------------- */
+
+const form = document.getElementById("form");
+const modal = document.getElementById("modal");
+const msg   = document.getElementById("msg");
+
+let pendingFormData = null;
+
+// Open PostImages
+document.getElementById("uploadBtn").onclick = function() {
+  window.open("https://postimages.org", "_blank");
+};
+
+// On submit → open giveaway popup
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const username = document.getElementById("username").value.trim();
+  const engagement = document.getElementById("engagement").value.trim();
+  const imageLink = document.getElementById("imageLink").value.trim();
+
+  if (!username || !engagement || !imageLink) {
+    msg.innerHTML = "<p style='color:red;'>Please fill all fields.</p>";
+    return;
+  }
+
+  pendingFormData = { username, engagement, imageLink };
+  modal.classList.add("show");
+});
+
+// User selects giveaway
+document.querySelectorAll(".give-option").forEach(opt => {
+  opt.addEventListener("click", async () => {
+    const giveaway = opt.dataset.val;
+    modal.classList.remove("show");
+
+    const { username, engagement, imageLink } = pendingFormData;
+
+    const message =
+      `<b>Giveaway Submission</b>\n` +
+      `<b>Username:</b> ${username}\n` +
+      `<b>Engagement:</b> ${engagement}\n` +
+      `<b>Giveaway Picked:</b> ${giveaway}\n` +
+      `<b>Screenshot Link:</b> ${imageLink}`;
+
+    msg.innerHTML = "Sending...";
+
+    const sendURL = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+
+    const res = await fetch(sendURL, {
+      method: "POST",
+      body: new URLSearchParams({
+        chat_id: CHAT_ID,
+        text: message,
+        parse_mode: "HTML"
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.ok) {
+      msg.innerHTML = "<p style='color:green;'>Sent successfully!</p>";
+      form.reset();
+    } else {
+      msg.innerHTML = "<p style='color:red;'>Failed: " + json.description + "</p>";
+    }
+  });
+});
+
+// Cancel modal
+document.getElementById("cancelModal").onclick = () =>
+  modal.classList.remove("show");
+</script>
+
+</body>
+</html>
